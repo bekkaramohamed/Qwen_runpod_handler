@@ -1,9 +1,9 @@
 # runpod_handlers/embeddings/handler.py
 """Handler RunPod Serverless — embeddings denses Qwen3-Embedding-4B via vLLM.
 
-Contrat (aligné sur src/infrastructure/ia_providers/runpod.py) :
+Contrat (aligné sur src/infrastructure/ia_providers/runpod_embedder.py) :
   input  : {"texts": ["...", ...], "is_query": false}
-  output : {"embeddings": [[...2560 floats...], ...], "status": "success"}
+  output : {"embeddings": [[...1024 floats...], ...], "status": "success"}
 
 `is_query=true` ajoute l'instruction de recherche recommandée par Qwen pour les
 REQUÊTES (les documents s'encodent bruts) — gain de pertinence ~1-3 %.
@@ -19,6 +19,8 @@ llm = LLM(
     enforce_eager=True,
     gpu_memory_utilization=0.9,
     max_model_len=8192,
+    max_num_seqs=512,
+    max_num_batched_tokens=65536,
 )
 
 QUERY_INSTRUCTION = (
